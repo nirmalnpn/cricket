@@ -1,0 +1,789 @@
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;
+  -moz-user-select:none;
+  -ms-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+
+body {
+  background:#1a3a1a;
+  font-family:'Arial', sans-serif;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+
+#app {
+  width:100%;
+  max-width:420px;
+  min-height:100vh;
+  background:linear-gradient(180deg, #0d2b0d 0%, #1a4a1a 40%, #2d7a2d 100%);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+/* SCREENS */
+.screen {
+  width:100%;
+  flex:1;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+.screen.active {
+  display:flex;
+}
+
+/* HOME */
+#homeScreen {
+  gap:16px;
+}
+
+.logo {
+  font-size:80px;
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+.game-title {
+  font-size:42px;
+  font-weight:900;
+  color:#f5c518;
+  text-shadow:0 0 30px #f5c51880, 0 0 60px #ff8c0040;
+  letter-spacing:3px;
+}
+
+.game-sub {
+  font-size:14px;
+  color:#90ee90;
+  letter-spacing:3px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.btn {
+  padding:16px 40px;
+  border:none;
+  border-radius:50px;
+  font-size:18px;
+  font-weight:700;
+  cursor:pointer;
+  transition:all .15s;
+}
+
+.btn-play {
+  background:linear-gradient(135deg, #f5c518, #ff8c00);
+  color:#1a1a1a;
+  font-size:22px;
+  padding:18px 60px;
+  box-shadow:0 8px 25px #f5c51880, 0 0 15px #ff8c0060;
+  border:3px solid #ffd700;
+  transition: all 0.3s;
+}
+
+.btn-play:hover {
+  transform: translateY(-3px);
+  box-shadow:0 12px 35px #f5c51890, 0 0 20px #ff8c0080;
+}
+
+.btn-play:active {
+  transform:scale(0.95);
+}
+
+.high-score-home {
+  color:#f5c518;
+  font-size:16px;
+  margin-top:8px;
+  font-weight:700;
+  text-shadow: 0 0 10px #f5c51860;
+}
+
+/* HUD */
+#hud {
+  width:100%;
+  padding:12px 16px 8px;
+  display:none;
+}
+
+#hud.active {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.hud-box {
+  background:linear-gradient(135deg, #2a5a2a, #1a3a1a);
+  border-radius:12px;
+  padding:8px 16px;
+  text-align:center;
+  min-width:80px;
+  border:2px solid #f5c51840;
+  box-shadow: 0 4px 15px #00000040;
+}
+
+.hud-box.combo-box {
+  border-color:#ff8c0060;
+  background:linear-gradient(135deg, #3a2a1a, #1a1a1a);
+  opacity:0.5;
+  transition:all 0.3s ease;
+}
+
+.hud-box.combo-box.active {
+  opacity:1;
+  border-color:#ffd700;
+  background:linear-gradient(135deg, #3a3a1a, #2a1a0a);
+  box-shadow:0 0 15px #ffd70080, 0 4px 15px #ff8c0060;
+  animation:comboPulse 0.4s ease;
+}
+
+@keyframes comboPulse {
+  0% { transform:scale(1); }
+  50% { transform:scale(1.08); }
+  100% { transform:scale(1); }
+}
+
+.hud-label {
+  font-size:10px;
+  color:#90ee90;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  font-weight:600;
+}
+
+.hud-val {
+  font-size:22px;
+  font-weight:900;
+  color:#fff;
+  line-height:1.1;
+}
+
+#timerVal {
+  color:#f5c518;
+}
+
+#timerVal.urgent {
+  color:#ff4444;
+  animation:pulse-urgent .5s infinite alternate;
+}
+
+@keyframes pulse-urgent {
+  from{opacity:1}
+  to{opacity:.4}
+}
+
+/* PITCH */
+#pitchArea {
+  width:100%;
+  flex:1;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  padding:0 16px 10px;
+}
+
+#pitchArea.active {
+  display:flex;
+}
+
+/* CRICKET FIELD SVG */
+#fieldSvg {
+  width:100%;
+  max-width:380px;
+  height:220px;
+  filter: drop-shadow(0 4px 10px #00000040);
+}
+
+/* RESULT DISPLAY */
+#resultDisplay {
+  font-size:52px;
+  font-weight:900;
+  height:70px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:all .3s;
+  opacity:0;
+  transform:scale(0.5);
+}
+
+#resultDisplay.show {
+  opacity:1;
+  transform:scale(1);
+}
+
+/* TIMING BAR */
+#barWrap {
+  width:90%;
+  max-width:340px;
+  background:linear-gradient(180deg, #00000060, #00000040);
+  border-radius:25px;
+  height:32px;
+  position:relative;
+  overflow:hidden;
+  border:3px solid #f5c51860;
+  box-shadow: 0 4px 15px #00000040, inset 0 1px 5px #ffffff10;
+}
+
+#barTrack {
+  height:100%;
+  width:100%;
+  position:relative;
+}
+
+#hitZone {
+  position:absolute;
+  top:0;
+  height:100%;
+  border-radius:22px;
+  transition: all 0.1s;
+}
+
+#cursor {
+  position:absolute;
+  top:0;
+  height:100%;
+  width:8px;
+  background:linear-gradient(90deg, #fff, #ffff00, #fff);
+  border-radius:4px;
+  box-shadow:0 0 12px #ffff00, 0 0 8px #fff;
+  transition:left 0.016s linear;
+}
+
+#barLabel {
+  font-size:11px;
+  color:#aaa;
+  margin-top:6px;
+  letter-spacing:1px;
+  font-weight:600;
+}
+
+/* HIT BUTTON */
+#hitBtn {
+  margin-top:14px;
+  width:160px;
+  height:160px;
+  border-radius:50%;
+  background:radial-gradient(circle at 40% 35%, #ff8c00, #cc4400);
+  border:8px solid #ffd700;
+  color:#fff;
+  font-size:28px;
+  font-weight:900;
+  letter-spacing:1px;
+  box-shadow:0 8px 35px #ff8c0080, inset 0 -6px 15px #00000040, 0 0 20px #ff8c0060;
+  cursor:pointer;
+  transition:all .1s;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+}
+
+#hitBtn:hover {
+  box-shadow:0 10px 40px #ff8c0090, inset 0 -6px 15px #00000040, 0 0 25px #ffd70080;
+  transform: translateY(-2px);
+}
+
+#hitBtn:active, #hitBtn.pressed {
+  transform:scale(0.92);
+  box-shadow:0 3px 12px #ff8c0050, inset 0 2px 8px #00000060;
+  background:radial-gradient(circle at 40% 35%, #cc6600, #992200);
+}
+
+#hitBtn .bat-icon {
+  font-size:40px;
+}
+
+/* WICKETS */
+#wicketsRow {
+  display:flex;
+  gap:12px;
+  margin-top:10px;
+}
+
+.wicket-dot {
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:#333;
+  border:2px solid #555;
+  transition:all .3s;
+  box-shadow: inset 0 1px 3px #00000080;
+}
+
+.wicket-dot.alive {
+  background:radial-gradient(circle at 35% 35%, #ffd700, #f5c518);
+  border-color:#f5c518;
+  box-shadow:0 0 10px #f5c51880, inset 0 1px 3px #ffffff40;
+}
+
+.wicket-dot.out {
+  background:#ff4444;
+  border-color:#cc0000;
+  box-shadow: 0 0 8px #ff444480;
+}
+
+/* OVER INFO */
+#ballsRow {
+  display:flex;
+  gap:10px;
+  margin-top:8px;
+}
+
+.ball-dot {
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  background:#333;
+  border:2px solid #555;
+  font-size:7px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-weight:700;
+  transition: all 0.2s;
+  box-shadow: inset 0 1px 2px #00000080;
+}
+
+.ball-dot.six {
+  background:radial-gradient(circle at 30% 30%, #ffd700, #f5c518);
+  border-color:#f5c518;
+  box-shadow: 0 0 8px #f5c51860, inset 0 1px 2px #ffffff30;
+}
+
+.ball-dot.four {
+  background:radial-gradient(circle at 30% 30%, #00e5ff, #00bcd4);
+  border-color:#00bcd4;
+  box-shadow: 0 0 8px #00bcd480;
+}
+
+.ball-dot.run {
+  background:radial-gradient(circle at 30% 30%, #66bb6a, #4caf50);
+  border-color:#4caf50;
+  box-shadow: 0 0 8px #4caf5060;
+}
+
+.ball-dot.dot {
+  background:#666;
+  border-color:#888;
+}
+
+.ball-dot.wicket {
+  background:radial-gradient(circle at 30% 30%, #ff6b6b, #f44336);
+  border-color:#f44336;
+  box-shadow: 0 0 8px #f4433680;
+}
+
+/* GAME OVER */
+#gameOverScreen {
+  gap:18px;
+}
+
+.go-title {
+  font-size:42px;
+  font-weight:900;
+  color:#f5c518;
+  text-shadow: 0 0 20px #f5c51880;
+}
+
+.go-score-box {
+  background:linear-gradient(135deg, #2a5a2a, #1a3a1a);
+  border-radius:20px;
+  padding:25px 45px;
+  text-align:center;
+  border:3px solid #f5c51840;
+  box-shadow: 0 8px 25px #00000040, inset 0 1px 5px #ffffff10;
+  animation:scaleIn 0.6s ease 0.2s both;
+}
+
+@keyframes scaleIn {
+  from { opacity:0; transform:scale(0.9); }
+  to { opacity:1; transform:scale(1); }
+}
+
+.pr-badge {
+  display:none;
+  font-size:14px;
+  font-weight:700;
+  color:#ffd700;
+  background:linear-gradient(135deg, #ff8c00, #f5c518);
+  padding:6px 14px;
+  border-radius:20px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  box-shadow:0 0 20px #ffd70080;
+  animation:slideDown 0.5s ease 0.15s both;
+}
+
+.pr-badge.show {
+  display:block;
+}
+
+@keyframes slideDown {
+  from { opacity:0; transform:translateY(-20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+.go-score-label {
+  font-size:13px;
+  color:#90ee90;
+  letter-spacing:2px;
+  font-weight:600;
+}
+
+.go-score-val {
+  font-size:68px;
+  font-weight:900;
+  color:#f5c518;
+  line-height:1;
+  text-shadow: 0 0 15px #f5c51860;
+}
+
+.go-stats-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  width:100%;
+  margin:12px 0;
+}
+
+.go-stats {
+  display:flex;
+  gap:20px;
+}
+
+.go-stat {
+  text-align:center;
+  background:#00000030;
+  border-radius:12px;
+  padding:12px;
+  border:2px solid #f5c51830;
+  animation:fadeInUp 0.5s ease;
+}
+
+.go-stat:nth-child(1) {
+  animation-delay:0.1s;
+}
+
+.go-stat:nth-child(2) {
+  animation-delay:0.2s;
+}
+
+.go-stat:nth-child(3) {
+  animation-delay:0.3s;
+}
+
+.go-stat:nth-child(4) {
+  animation-delay:0.4s;
+}
+
+.go-stat:nth-child(5) {
+  animation-delay:0.5s;
+}
+
+@keyframes fadeInUp {
+  from { opacity:0; transform:translateY(10px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+.go-stat-val {
+  font-size:28px;
+  font-weight:900;
+  color:#ffd700;
+  text-shadow: 0 0 10px #f5c51860;
+}
+
+.go-stat-label {
+  font-size:11px;
+  color:#90ee90;
+  font-weight:600;
+}
+
+.go-hs {
+  color:#aaa;
+  font-size:14px;
+  font-weight:600;
+  margin-top:8px;
+}
+
+.go-hs span {
+  color:#f5c518;
+  font-weight:900;
+}
+
+.btn-secondary {
+  background:linear-gradient(135deg, #1a3a1a, #0a2a0a) !important;
+  border:2px solid #4caf50 !important;
+  color:#90ee90 !important;
+  font-size:14px !important;
+  padding:12px 24px !important;
+  margin-top:4px;
+  width:90%;
+  transition:all 0.3s ease;
+}
+
+.btn-secondary:hover {
+  border-color:#f5c518 !important;
+  color:#f5c518 !important;
+  background:linear-gradient(135deg, #2a3a1a, #1a2a0a) !important;
+  box-shadow:0 0 15px #f5c51860 !important;
+  transform:translateY(-2px);
+}
+
+@media (max-width: 480px) {
+  .go-stats-grid {
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+  
+  .go-score-val {
+    font-size:48px;
+  }
+  
+  .go-stat-val {
+    font-size:20px;
+  }
+}
+
+/* FLASH OVERLAY */
+#flashOverlay {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .1s;
+  z-index:99;
+}
+/* SOUND TOGGLE BUTTON */
+#soundToggle {
+  position:fixed;
+  top:12px;
+  right:12px;
+  z-index:100;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  border:2px solid #4caf50;
+  background:rgba(76, 175, 80, 0.2);
+  color:#4caf50;
+  font-size:20px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:all 0.3s ease;
+  touch-action:manipulation;
+}
+
+#soundToggle:hover {
+  border-color:#f5c518;
+  background:rgba(245, 197, 24, 0.2);
+  color:#f5c518;
+  transform:scale(1.1);
+}
+
+#soundToggle.muted {
+  opacity:0.5;
+  border-color:#ff6666;
+}
+
+#soundToggle.muted:hover {
+  border-color:#ff6666;
+  background:rgba(255, 102, 102, 0.2);
+  color:#ff6666;
+}
+
+
+@media (max-width: 480px) {
+  #app {
+    max-width:100%;
+    padding-top:env(safe-area-inset-top);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+
+  .game-title {
+    font-size:36px;
+  }
+
+  .game-sub {
+    font-size:12px;
+  }
+
+  .btn-play {
+    padding:14px 50px;
+    font-size:18px;
+  }
+
+  #hud {
+    gap:8px;
+  }
+
+  .hud-box {
+    min-width:70px;
+    padding:6px 12px;
+    font-size:13px;
+  }
+
+  .hud-val {
+    font-size:22px;
+  }
+
+  #hitBtn {
+    width:90%;
+    padding:12px;
+    font-size:16px;
+  }
+
+  .screen {
+    padding:16px;
+  }
+
+  #fieldSvg {
+    max-width:100%;
+    height:auto;
+  }
+
+  .go-title {
+    font-size:28px;
+  }
+
+  .go-score-val {
+    font-size:48px;
+  }
+}
+
+/* Tablets & Medium Devices */
+@media (min-width: 481px) and (max-width: 768px) {
+  #app {
+    max-width:100%;
+  }
+
+  .game-title {
+    font-size:38px;
+  }
+
+  .btn-play {
+    padding:16px 55px;
+    font-size:20px;
+  }
+
+  #hud {
+    gap:10px;
+  }
+
+  .hud-box {
+    min-width:75px;
+  }
+
+  #hitBtn {
+    width:85%;
+  }
+}
+
+/* Large Devices & Desktop */
+@media (min-width: 769px) {
+  #app {
+    max-width:420px;
+  }
+
+  #hitBtn {
+    width:80%;
+  }
+}
+
+/* Landscape orientation optimization */
+@media (orientation: landscape) {
+  #app {
+    min-height:100vh;
+  }
+
+  .game-title {
+    font-size:32px;
+  }
+
+  .btn-play {
+    padding:12px 40px;
+    font-size:16px;
+  }
+
+  #hud {
+    gap:12px;
+  }
+
+  .hud-box {
+    min-width:65px;
+    padding:6px 12px;
+  }
+
+  #hitBtn {
+    padding:10px;
+    font-size:14px;
+  }
+}
+
+/* iPhone Notch Safe Area */
+@supports (padding: max(0px)) {
+  #app {
+    padding-left:max(0px, env(safe-area-inset-left));
+    padding-right:max(0px, env(safe-area-inset-right));
+  }
+}
+
+/* Accessibility - Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration:0.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.01ms !important;
+  }
+
+  .logo {
+    animation:none;
+  }
+
+  .game-sub {
+    animation:none;
+  }
+}
+
+/* Touch device optimization */
+@media (hover: none) and (pointer: coarse) {
+  #hitBtn {
+    padding:16px;
+    font-size:18px;
+    min-height:60px;
+  }
+
+  .btn {
+    padding:18px 45px;
+    font-size:18px;
+    border-radius:50px;
+  }
+
+  /* Prevent zoom on double tap */
+  button {
+    touch-action:manipulation;
+  }
+}

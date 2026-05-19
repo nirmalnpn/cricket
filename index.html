@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1a3a1a">
+  <title>Cricket Blitz</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <button id="soundToggle" onclick="toggleSound()" title="Mute">🔊</button>
+    <div id="flashOverlay"></div>
+
+    <!-- HOME -->
+    <div id="homeScreen" class="screen active">
+      <div class="logo">🏏</div>
+      <div class="game-title">CRICKET BLITZ</div>
+      <div class="game-sub">TAP • TIME • SCORE</div>
+      <button class="btn btn-play" onclick="startGame()">▶ PLAY</button>
+      <div class="high-score-home" id="hsHome">Best: 0</div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-box">
+        <div class="hud-label">Score</div>
+        <div class="hud-val" id="scoreVal">0</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">Time</div>
+        <div class="hud-val" id="timerVal">60</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">Balls</div>
+        <div class="hud-val" id="ballsVal">0</div>
+      </div>
+      <div class="hud-box combo-box">
+        <div class="hud-label">Combo</div>
+        <div class="hud-val" id="comboVal">0</div>
+      </div>
+    </div>
+
+    <!-- PITCH -->
+    <div id="pitchArea">
+      <!-- Improved Cricket Field SVG -->
+      <svg id="fieldSvg" viewBox="0 0 380 220" xmlns="http://www.w3.org/2000/svg">
+        <!-- Animated Sky Gradient -->
+        <defs>
+          <linearGradient id="skyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" style="stop-color:#87ceeb;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#b0e0e6;stop-opacity:1" />
+          </linearGradient>
+          <radialGradient id="sunGradient" cx="85%" cy="20%">
+            <stop offset="0%" style="stop-color:#ffff00;stop-opacity:0.8" />
+            <stop offset="100%" style="stop-color:#ffa500;stop-opacity:0" />
+          </radialGradient>
+          <linearGradient id="groundGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" style="stop-color:#5a9c28;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#3d6b1f;stop-opacity:1" />
+          </linearGradient>
+        </defs>
+
+        <!-- Sky Background -->
+        <rect width="380" height="130" fill="url(#skyGradient)" rx="0"/>
+
+        <!-- Sun -->
+        <circle cx="320" cy="25" r="25" fill="url(#sunGradient)"/>
+
+        <!-- Clouds -->
+        <ellipse cx="50" cy="30" rx="30" ry="15" fill="#ffffff" opacity="0.6"/>
+        <ellipse cx="75" cy="35" rx="25" ry="12" fill="#ffffff" opacity="0.5"/>
+        <ellipse cx="300" cy="45" rx="35" ry="18" fill="#ffffff" opacity="0.5"/>
+
+        <!-- Crowd (Stadium Background) -->
+        <ellipse cx="190" cy="10" rx="180" ry="35" fill="#2d5a1b" opacity="0.7"/>
+        <rect x="10" y="5" width="360" height="20" fill="#1a3a0f" opacity="0.5"/>
+
+        <!-- Ground (Oval) with shadow effect -->
+        <ellipse cx="190" cy="165" rx="180" ry="85" fill="#4a7c20" opacity="0.8"/>
+        <ellipse cx="190" cy="160" rx="175" ry="80" fill="#5a9c28"/>
+        <ellipse cx="190" cy="158" rx="170" ry="75" fill="url(#groundGradient)"/>
+
+        <!-- Pitch strip (improved) -->
+        <defs>
+          <pattern id="pitchPattern" x="0" y="0" width="10" height="110" patternUnits="userSpaceOnUse">
+            <rect x="0" y="0" width="5" height="110" fill="#d4a574" opacity="0.9"/>
+            <rect x="5" y="0" width="5" height="110" fill="#c8a96e" opacity="0.8"/>
+          </pattern>
+        </defs>
+        <rect x="163" y="78" width="54" height="115" rx="4" fill="url(#pitchPattern)"/>
+        <rect x="163" y="78" width="54" height="115" rx="4" fill="none" stroke="#b8995e" stroke-width="2"/>
+
+        <!-- Pitch lines (popping crease & stumps line) -->
+        <line x1="155" y1="98" x2="225" y2="98" stroke="#ffffff" stroke-width="3" stroke-dasharray="0"/>
+        <line x1="155" y1="172" x2="225" y2="172" stroke="#ffffff" stroke-width="3"/>
+
+        <!-- Stumps (Wicket) -->
+        <g id="stumps">
+          <rect x="180" y="88" width="5" height="18" rx="1" fill="#f5f5dc" filter="drop-shadow(1px 1px 2px #000)"/>
+          <rect x="187" y="88" width="5" height="18" rx="1" fill="#f5f5dc" filter="drop-shadow(1px 1px 2px #000)"/>
+          <rect x="194" y="88" width="5" height="18" rx="1" fill="#f5f5dc" filter="drop-shadow(1px 1px 2px #000)"/>
+          <!-- Bails -->
+          <rect x="179" y="87" width="22" height="3" rx="1.5" fill="#ffd700" filter="drop-shadow(1px 1px 2px #000)"/>
+        </g>
+
+        <!-- Batsman -->
+        <g id="batsman">
+          <!-- Head -->
+          <circle cx="190" cy="157" r="9" fill="#d4a574" filter="drop-shadow(1px 2px 3px #000)"/>
+          <!-- Body -->
+          <ellipse cx="190" cy="169" rx="6" ry="10" fill="#1a3a8a" filter="drop-shadow(1px 1px 2px #000)"/>
+          <!-- Legs -->
+          <line x1="186" y1="179" x2="185" y2="190" stroke="#3d3d3d" stroke-width="2" stroke-linecap="round"/>
+          <line x1="194" y1="179" x2="195" y2="190" stroke="#3d3d3d" stroke-width="2" stroke-linecap="round"/>
+          <!-- Bat -->
+          <line x1="190" y1="165" x2="210" y2="175" stroke="#8B4513" stroke-width="4" stroke-linecap="round" id="batArm" filter="drop-shadow(1px 1px 2px #000)"/>
+          <!-- Helmet -->
+          <circle cx="190" cy="157" r="10" fill="none" stroke="#333333" stroke-width="1.5" opacity="0.5"/>
+        </g>
+
+        <!-- Bowler (far end) -->
+        <g id="bowler">
+          <!-- Head -->
+          <circle cx="190" cy="97" r="6" fill="#d4a574" filter="drop-shadow(1px 1px 2px #000)"/>
+          <!-- Body -->
+          <rect x="186" y="101" width="8" height="12" rx="2" fill="#cc2222" filter="drop-shadow(1px 1px 2px #000)"/>
+          <!-- Arm (bowling) -->
+          <line x1="186" y1="104" x2="175" y2="95" stroke="#d4a574" stroke-width="2" stroke-linecap="round" filter="drop-shadow(1px 1px 2px #000)"/>
+        </g>
+
+        <!-- Ball (animated main ball) -->
+        <g id="ballGroup">
+          <circle id="gameBall" cx="190" cy="95" r="8" fill="#cc2200" filter="drop-shadow(2px 2px 4px #000)">
+            <animate id="ballAnim" attributeName="cy" from="95" to="165" dur="0.6s" begin="indefinite" fill="freeze"/>
+          </circle>
+          <!-- Ball seam -->
+          <path id="gameBallSeam" d="M 185 95 Q 190 100 195 95" stroke="#ff4422" stroke-width="1" fill="none" opacity="0.8">
+            <animate id="ballAnimSeam" attributeName="d" from="M 185 95 Q 190 100 195 95" to="M 185 165 Q 190 170 195 165" dur="0.6s" begin="indefinite" fill="freeze"/>
+          </path>
+          <!-- Ball glow/shadow -->
+          <circle id="gameBall2" cx="190" cy="95" r="5" fill="none" stroke="#ff6644" stroke-width="2" opacity="0.6">
+            <animate id="ballAnim2" attributeName="cy" from="95" to="165" dur="0.6s" begin="indefinite" fill="freeze"/>
+          </circle>
+        </g>
+
+        <!-- Fielder (background detail) -->
+        <g opacity="0.6">
+          <circle cx="120" cy="150" r="5" fill="#c8a96e"/>
+          <rect x="117" y="155" width="6" height="10" rx="1" fill="#1a3a8a"/>
+        </g>
+
+        <!-- Fielder 2 -->
+        <g opacity="0.6">
+          <circle cx="280" cy="145" r="5" fill="#c8a96e"/>
+          <rect x="277" y="150" width="6" height="10" rx="1" fill="#1a3a8a"/>
+        </g>
+      </svg>
+
+      <!-- Result Display -->
+      <div id="resultDisplay">—</div>
+
+      <!-- Timing Bar -->
+      <div id="barWrap">
+        <div id="barTrack">
+          <div id="hitZone"></div>
+          <div id="cursor"></div>
+        </div>
+      </div>
+      <div id="barLabel">TAP AT THE RIGHT MOMENT!</div>
+
+      <!-- Hit Button -->
+      <button id="hitBtn" onmousedown="onHit()" ontouchstart="onHit()">
+        <span class="bat-icon">🏏</span>
+        <span>HIT!</span>
+      </button>
+
+      <!-- Wickets Display -->
+      <div id="wicketsRow"></div>
+      <!-- Ball History -->
+      <div id="ballsRow"></div>
+    </div>
+
+    <!-- GAME OVER -->
+    <div id="gameOverScreen" class="screen">
+      <div class="go-container">
+        <div class="go-title" id="goTitle">INNINGS OVER!</div>
+        <div id="prBadge" class="pr-badge"></div>
+        
+        <div class="go-score-box">
+          <div class="go-score-label">RUNS SCORED</div>
+          <div class="go-score-val" id="goScore">0</div>
+        </div>
+        
+        <div class="go-stats-grid">
+          <div class="go-stat">
+            <div class="go-stat-val" id="goWickets">0</div>
+            <div class="go-stat-label">Wickets</div>
+          </div>
+          <div class="go-stat">
+            <div class="go-stat-val" id="goBalls">0</div>
+            <div class="go-stat-label">Balls</div>
+          </div>
+          <div class="go-stat">
+            <div class="go-stat-val" id="goSR">0</div>
+            <div class="go-stat-label">Strike Rate</div>
+          </div>
+          <div class="go-stat">
+            <div class="go-stat-val" id="goBestCombo">0x</div>
+            <div class="go-stat-label">Best Combo</div>
+          </div>
+          <div class="go-stat">
+            <div class="go-stat-val" id="goAccuracy">0%</div>
+            <div class="go-stat-label">Accuracy</div>
+          </div>
+        </div>
+        
+        <div class="go-hs" id="goHS">High Score: <span>0</span></div>
+        
+        <button class="btn btn-play" onclick="startGame()">▶ PLAY AGAIN</button>
+        <button class="btn btn-secondary" onclick="shareScore()">📋 COPY SCORE</button>
+        <button class="btn btn-secondary" onclick="goHome()">🏠 HOME</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
